@@ -1,19 +1,19 @@
-FROM node:22-alpine AS deps
+FROM node:26-alpine AS deps
 WORKDIR /app
 RUN apk add --no-cache libc6-compat
-COPY package.json yarn.lock ./
-RUN yarn install --frozen-lockfile
+COPY package.json package-lock.json ./
+RUN npm ci
 
 FROM deps AS builder
 WORKDIR /app
 # build-base for better-sqlite3
 RUN apk add --no-cache build-base
 COPY . .
-RUN yarn prisma generate
-RUN yarn next telemetry disable
-RUN yarn build
+RUN npx prisma generate
+RUN npx next telemetry disable
+RUN npm run build
 
-FROM node:22-alpine AS runner
+FROM node:26-alpine AS runner
 ENV NODE_ENV=production
 RUN apk add --no-cache yt-dlp ffmpeg rsgain
 WORKDIR /app
