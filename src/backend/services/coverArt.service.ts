@@ -11,7 +11,11 @@ import { handlePromise, retryPromise } from 'tsm-utils';
 const makeWebp = async (imagePath: string) => {
   await imagemin([imagePath], {
     destination: CONFIGS.THUMBNAILS_PATH,
-    plugins: [webp({ resize: { height: 250, width: 250 } })],
+    plugins: [
+      webp({
+        resize: { height: 250, width: 250 },
+      }),
+    ],
   });
 };
 
@@ -67,7 +71,7 @@ const getReleaseCoverArt = handlePromise(
       return existingCoverFilePath;
     }
 
-    const getCoverData = retryPromise(() => caaApi.get<CoverResponse>(`release/${releaseId}`), 3);
+    const getCoverData = retryPromise(() => caaApi.get<CoverResponse>(`release/${releaseId}`), () => {}, 3);
     const coverResponse = await getCoverData(null);
     if (!coverResponse) {
       console.log(`cover art: no artwork found for release [${title}]`);
