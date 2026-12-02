@@ -134,12 +134,18 @@ export const ReleaseSearchCard = ({ release }: ReleaseCardProps) => {
           <p className="text-sm text-zinc-700">{getArtistsLabel(release)}</p>
           <p className="text-lighter text-sm">
             {release.date ?? 'Unknown date'}
-            {release.country ? ` • ${release.country}` : ''}
+            {release.country
+              ? ` • ${release.country}`
+              : ''}
             {release['release-group']?.['primary-type']
               ? ` • ${release['release-group']['primary-type']}`
               : ''}
-            {release.status ? ` • ${release.status}` : ''}
-            {release['track-count'] ? ` • ${release['track-count']} tracks` : ''}
+            {release.status
+              ? ` • ${release.status}`
+              : ''}
+            {release['track-count']
+              ? ` • ${release['track-count']} tracks`
+              : ''}
           </p>
         </div>
         <div className="flex min-w-32 shrink-0 basis-full flex-col items-stretch gap-2 sm:basis-auto">
@@ -154,7 +160,9 @@ export const ReleaseSearchCard = ({ release }: ReleaseCardProps) => {
               <span className="flex grow items-center justify-center gap-2">
                 <Spinner color="text-white" size="xs" />
                 <span>
-                  {queueItem ? `${queueItem.processedTracks}/${queueItem.totalTracks}` : 'Starting'}
+                  {queueItem
+                    ? `${queueItem.processedTracks}/${queueItem.totalTracks}`
+                    : 'Starting'}
                 </span>
               </span>
             )}

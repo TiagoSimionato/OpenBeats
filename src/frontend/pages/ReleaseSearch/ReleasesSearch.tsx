@@ -29,7 +29,9 @@ export const ReleaseSearchPage = () => {
 
   const onSubmit: React.ComponentProps<'form'>['onSubmit'] = (event) => {
     event.preventDefault();
-    updateSearchParams([{ queryKey, value: inputRef.current?.value ?? '' }]);
+    updateSearchParams([
+      { queryKey, value: inputRef.current?.value ?? '' },
+    ]);
   };
 
   return (
@@ -57,7 +59,9 @@ export const ReleaseSearchPage = () => {
             )
           : null}
 
-        {error ? <p className="text-red-600">Failed to load releases.</p> : null}
+        {error
+          ? <p className="text-red-600">Failed to load releases.</p>
+          : null}
 
         {!isLoading && !error && isFetched
           ? (

@@ -50,7 +50,9 @@ export const ReleasePage = ({ defaultRelease, isLibraryView }: ReleasePageProps)
   if (!release && isLibraryView)
     return notFound();
 
-  const mbTracks = mbRelease ? mapMBResponseToTracks(mbRelease) : undefined;
+  const mbTracks = mbRelease
+    ? mapMBResponseToTracks(mbRelease)
+    : undefined;
 
   if (!release && !mbTracks && isPending) {
     return (

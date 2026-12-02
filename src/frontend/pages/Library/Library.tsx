@@ -48,7 +48,9 @@ export const LibraryPage = ({ defaultPages, defaultReleases }: LibraryListingPro
         </div>
       )}
       <PaginationControls
-        className={releases.length === 0 ? 'hidden' : ''}
+        className={releases.length === 0
+          ? 'hidden'
+          : ''}
         pages={libraryData?.pages ?? defaultPages}
       />
     </main>

@@ -13,7 +13,9 @@ export const SignInPage = async ({
   const params = await searchParams;
   const callbackUrlParam = params.callbackUrl ?? ROUTES.HOME;
   const callbackUrl = [...callbackUrlParam].join('');
-  const error = typeof params.error === 'string' ? params.error : null;
+  const error = typeof params.error === 'string'
+    ? params.error
+    : null;
   const session = await auth();
 
   if (session)

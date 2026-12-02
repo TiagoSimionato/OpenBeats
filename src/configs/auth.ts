@@ -15,7 +15,9 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
         if (request.nextUrl.pathname.includes('/api'))
           return NextResponse.json({}, { status: HttpStatusCode.Unauthorized });
 
-        const callbackUrl = request.nextUrl.pathname === '/' ? '' : `?callbackUrl=${encodeURI(request.nextUrl.pathname)}`;
+        const callbackUrl = request.nextUrl.pathname === '/'
+          ? ''
+          : `?callbackUrl=${encodeURI(request.nextUrl.pathname)}`;
         const newUrl = new URL(`${ROUTES.SIGN_IN}${callbackUrl}`, origin);
         return NextResponse.redirect(newUrl);
       }
@@ -29,29 +31,37 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
       return NextResponse.next({ headers });
     },
   },
-  providers: [Credentials({
-    authorize: async (credentials) => {
-      const username = typeof credentials.username === 'string' ? credentials.username : '';
-      const password = typeof credentials.password === 'string' ? credentials.password : '';
+  providers: [
+    Credentials({
+      authorize: async (credentials) => {
+        const username = typeof credentials.username === 'string'
+          ? credentials.username
+          : '';
+        const password = typeof credentials.password === 'string'
+          ? credentials.password
+          : '';
 
-      const user = await userRepository.findFirst({ where: { username } });
-      if (!user) {
+        const user = await userRepository.findFirst({
+          where: { username },
+        });
+        if (!user) {
+          return null;
+        }
+
+        if (bcrypt.compareSync(password, user.password)) {
+          return {
+            id: user.id,
+            name: username,
+          };
+        }
         return null;
-      }
-
-      if (bcrypt.compareSync(password, user.password)) {
-        return {
-          id: user.id,
-          name: username,
-        };
-      }
-      return null;
-    },
-    credentials: {
-      password: {},
-      username: {},
-    },
-  })],
+      },
+      credentials: {
+        password: {},
+        username: {},
+      },
+    }),
+  ],
   secret: process.env.AUTH_SECRET,
   session: {
     strategy: 'jwt',

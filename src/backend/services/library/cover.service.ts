@@ -12,8 +12,11 @@ import { CONFIGS } from 'configs/constants';
 import { metadataService } from './metadata.service';
 
 const addReleaseCover = async ({ releaseId }: { releaseId: string }) => {
-  const libraryRelease = await releasesRepository.findFirst({ include: { tracks: true }, where: { id: releaseId } })
-    ?? throwError(new UnprocessableEntityError('Release not found'));
+  const libraryRelease = await releasesRepository.findFirst({
+    include: { tracks: true },
+    where: { id: releaseId },
+  })
+  ?? throwError(new UnprocessableEntityError('Release not found'));
 
   const existingCoverFilePath = await coverArtService.getCoverFilePath(releaseId);
   if (existingCoverFilePath) {
@@ -23,7 +26,10 @@ const addReleaseCover = async ({ releaseId }: { releaseId: string }) => {
   const coverFilePath = await coverArtService.getReleaseCoverArt({ releaseId, title: libraryRelease.album });
   if (coverFilePath) {
     libraryRelease.coverPath = libraryRelease.id;
-    await releasesRepository.update({ data: { coverPath: libraryRelease.id }, where: { id: releaseId } });
+    await releasesRepository.update({
+      data: { coverPath: libraryRelease.id },
+      where: { id: releaseId },
+    });
 
     const releaseTracks = mapLibraryReleaseToTracks(libraryRelease);
     for (const track of releaseTracks) {
@@ -36,8 +42,11 @@ const addReleaseCover = async ({ releaseId }: { releaseId: string }) => {
 };
 
 const importReleaseCover = async ({ file, releaseId }: { file: File; releaseId: string }) => {
-  const libraryRelease = await releasesRepository.findFirst({ include: { tracks: true }, where: { id: releaseId } })
-    ?? throwError(new UnprocessableEntityError('Release not found'));
+  const libraryRelease = await releasesRepository.findFirst({
+    include: { tracks: true },
+    where: { id: releaseId },
+  })
+  ?? throwError(new UnprocessableEntityError('Release not found'));
 
   const existingCoverFilePath = await coverArtService.getCoverFilePath(releaseId);
   if (existingCoverFilePath) {
@@ -55,7 +64,10 @@ const importReleaseCover = async ({ file, releaseId }: { file: File; releaseId: 
 
   if (!libraryRelease.coverPath) {
     libraryRelease.coverPath = libraryRelease.id;
-    await releasesRepository.update({ data: { coverPath: libraryRelease.id }, where: { id: libraryRelease.id } });
+    await releasesRepository.update({
+      data: { coverPath: libraryRelease.id },
+      where: { id: libraryRelease.id },
+    });
   }
 
   const releaseTracks = mapLibraryReleaseToTracks(libraryRelease);
@@ -65,7 +77,9 @@ const importReleaseCover = async ({ file, releaseId }: { file: File; releaseId: 
 };
 
 const syncReleasesCover = async () => {
-  const releases = await releasesRepository.findMany({ include: { tracks: true } });
+  const releases = await releasesRepository.findMany({
+    include: { tracks: true },
+  });
   for (const release of releases) {
     if (!release.coverPath) {
       const isCoverArtArchiveSuccess = !!(await coverArtService.getReleaseCoverArt({ releaseId: release.id, title: release.album }));

@@ -12,7 +12,9 @@ export const ReleaseCard = ({ release }: ReleaseCardProps) => {
   const footerData = [
     `${release.trackCount} tracks`,
     release.releaseType.split(';')[0],
-    ...(release.releaseDate ? [release.releaseDate.split('-')[0]] : []),
+    ...(release.releaseDate
+      ? [release.releaseDate.split('-')[0]]
+      : []),
   ];
 
   return (

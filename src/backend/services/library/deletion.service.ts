@@ -8,7 +8,10 @@ import { CONFIGS } from 'configs/constants';
 import { coverArtService } from '../coverArt.service';
 
 const deleteRelease = async (releaseId: string) => {
-  const release = await releasesRepository.findFirst({ include: { tracks: true }, where: { id: releaseId } });
+  const release = await releasesRepository.findFirst({
+    include: { tracks: true },
+    where: { id: releaseId },
+  });
 
   if (!release)
     throw new NotFoundError('Release not found');
@@ -31,11 +34,16 @@ const deleteRelease = async (releaseId: string) => {
   }
   await rm(`${CONFIGS.THUMBNAILS_PATH}/${release.id}.webp`).catch(() => {});
 
-  await releasesRepository.delete({ where: { id: releaseId } });
+  await releasesRepository.delete({
+    where: { id: releaseId },
+  });
 };
 
 const deleteTrack = async ({ releaseId, trackId }: TrackRequestParams) => {
-  const release = await releasesRepository.findFirst({ include: { tracks: true }, where: { id: releaseId } });
+  const release = await releasesRepository.findFirst({
+    include: { tracks: true },
+    where: { id: releaseId },
+  });
 
   if (!release)
     throw new NotFoundError('Release not found');
@@ -51,7 +59,9 @@ const deleteTrack = async ({ releaseId, trackId }: TrackRequestParams) => {
     await rm(track.downloadPath).catch(() => {});
   }
 
-  trackRepository.delete({ where: { id: trackId } });
+  trackRepository.delete({
+    where: { id: trackId },
+  });
 };
 
 export const libraryDeletionService = {

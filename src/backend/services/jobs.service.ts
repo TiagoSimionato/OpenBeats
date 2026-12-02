@@ -158,7 +158,13 @@ const startReleaseJob = (releaseId: string): string => {
         title: job?.currentTrackTitle,
         trackId: releaseId,
       };
-      failedTracksRepository.upsert({ create: failedTrack, update: failedTrack, where: { trackId_releaseId: { releaseId, trackId: releaseId } } });
+      failedTracksRepository.upsert({
+        create: failedTrack,
+        update: failedTrack,
+        where: {
+          trackId_releaseId: { releaseId, trackId: releaseId },
+        },
+      });
     }
   });
 
@@ -182,7 +188,13 @@ const startTrackJob = ({ releaseId, trackId, url }: TrackRequestParams): string 
         title: job?.currentTrackTitle ?? trackId,
         trackId,
       };
-      failedTracksRepository.upsert({ create: failedTrack, update: failedTrack, where: { trackId_releaseId: { releaseId, trackId } } });
+      failedTracksRepository.upsert({
+        create: failedTrack,
+        update: failedTrack,
+        where: {
+          trackId_releaseId: { releaseId, trackId },
+        },
+      });
     }
   });
 
@@ -206,7 +218,13 @@ const startImportJob = ({ file, releaseId, trackId }: Omit<TrackRequestParams, '
         title: job?.currentTrackTitle,
         trackId,
       };
-      failedTracksRepository.upsert({ create: failedTrack, update: failedTrack, where: { trackId_releaseId: { releaseId, trackId } } });
+      failedTracksRepository.upsert({
+        create: failedTrack,
+        update: failedTrack,
+        where: {
+          trackId_releaseId: { releaseId, trackId },
+        },
+      });
     }
   });
 

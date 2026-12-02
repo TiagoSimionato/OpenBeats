@@ -40,7 +40,9 @@ export const QueueContextProvider = ({ children }: QueueProviderProps) => {
   const updateQueueItem = useCallback(
     (queueId: string, update: (current: QueueItem) => QueueItem) => {
       setQueue((currentQueue) => {
-        const nextQueue = currentQueue.map(item => (item.id === queueId ? update(item) : item));
+        const nextQueue = currentQueue.map(item => (item.id === queueId
+          ? update(item)
+          : item));
         return nextQueue;
       });
     },
@@ -97,9 +99,13 @@ export const QueueContextProvider = ({ children }: QueueProviderProps) => {
 
       updateQueueItem(queueId, current => ({
         ...current,
-        message: status === 'failed' ? 'Download failed' : 'Download complete',
+        message: status === 'failed'
+          ? 'Download failed'
+          : 'Download complete',
         processedTracks: fallbackProgress?.currentTrack ?? current.processedTracks,
-        stage: status === 'failed' ? 'failed' : 'completed',
+        stage: status === 'failed'
+          ? 'failed'
+          : 'completed',
         status,
         totalTracks: current.totalTracks,
       }));
@@ -187,7 +193,12 @@ export const QueueContextProvider = ({ children }: QueueProviderProps) => {
         activeQueueIdRef.current = null;
         scheduleRemoval(nextQueuedItem.id);
       });
-  }, [finalizeJob, queue, scheduleRemoval, updateQueueItem]);
+  }, [
+    finalizeJob,
+    queue,
+    scheduleRemoval,
+    updateQueueItem,
+  ]);
 
   useEffect(() => {
     startNextQueuedDownload();

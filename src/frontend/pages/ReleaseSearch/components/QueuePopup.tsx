@@ -44,7 +44,9 @@ export const QueuePopup = () => {
             const isDone = item.status === 'completed';
             const isFailed = item.status === 'failed';
             const progressRatio
-              = item.totalTracks > 0 ? item.processedTracks / item.totalTracks : 0;
+              = item.totalTracks > 0
+                ? item.processedTracks / item.totalTracks
+                : 0;
             const progressPercent = Math.max(0, Math.min(100, Math.round(progressRatio * 100)));
             return (
               <li className="border-border bg-background/40 rounded-lg border p-2" key={item.id}>
@@ -55,7 +57,9 @@ export const QueuePopup = () => {
                       {item.message ?? stageLabel[item.stage] ?? 'Working'}
                     </p>
                   </div>
-                  {!isDone && !isFailed ? <Spinner color="text-primary" size="xs" /> : null}
+                  {!isDone && !isFailed
+                    ? <Spinner color="text-primary" size="xs" />
+                    : null}
                 </div>
                 <div className="bg-secondary mt-2 h-1.5 w-full overflow-hidden rounded-full">
                   <div
@@ -64,8 +68,16 @@ export const QueuePopup = () => {
                   />
                 </div>
                 <div className="mt-1 flex items-center justify-between text-[10px] text-zinc-400">
-                  <span>{isFailed ? 'Failed' : `${item.processedTracks}/${item.totalTracks}`}</span>
-                  <span>{isFailed ? 'Error' : `${progressPercent}%`}</span>
+                  <span>
+                    {isFailed
+                      ? 'Failed'
+                      : `${item.processedTracks}/${item.totalTracks}`}
+                  </span>
+                  <span>
+                    {isFailed
+                      ? 'Error'
+                      : `${progressPercent}%`}
+                  </span>
                 </div>
               </li>
             );
