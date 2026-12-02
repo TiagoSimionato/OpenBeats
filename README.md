@@ -11,9 +11,10 @@ The project is focused on self hosting and aims to provide a web UI to make the 
 
 ## Screenshots
 
-<img width="49.5%" height="1069" alt="image" src="https://github.com/user-attachments/assets/1386b593-0968-4c86-ac43-ba6192d69195" />
-<img width="49.5%" height="1069" alt="image" src="https://github.com/user-attachments/assets/9137a043-8173-4491-850f-82b1a71105e9" />
-<img width="49.5%" height="1069" alt="image" src="https://github.com/user-attachments/assets/40818910-50c7-407b-ae84-cff53a352f43" />
+<img width="49.5%" height="1069" alt="openbeats sign in page screenshot" src="https://github.com/user-attachments/assets/1386b593-0968-4c86-ac43-ba6192d69195" />
+<img width="49.5%" height="1069" alt="openbeats search page screenshot" src="https://github.com/user-attachments/assets/9137a043-8173-4491-850f-82b1a71105e9" />
+<img width="49.5%" height="1063" alt="openbeats library page screenshot" src="https://github.com/user-attachments/assets/2e72eb6b-cba0-40cf-8a31-c020c42e7624" />
+<img width="49.5%" height="1069" alt="openbeats release page screenshot" src="https://github.com/user-attachments/assets/40818910-50c7-407b-ae84-cff53a352f43" />
 
 
 ## Installing
