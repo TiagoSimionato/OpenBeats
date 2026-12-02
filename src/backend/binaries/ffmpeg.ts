@@ -30,7 +30,9 @@ export const runFfmpeg = handlePromise(
         return [];
       }
 
-      const metadataValue = Array.isArray(value) ? value.join('; ') : String(value);
+      const metadataValue = Array.isArray(value)
+        ? value.join('; ')
+        : String(value);
 
       return [
         '-metadata',

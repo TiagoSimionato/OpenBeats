@@ -13,7 +13,10 @@ import { metadataService } from './metadata.service';
 import { rsGainService } from './rsgain.service';
 
 const addTrackstep = async ({ customUrl, file, track }: { customUrl?: string; file?: File; track: Track }, onProgress?: OnProgress) => {
-  const libraryRelease = await releasesRepository.findFirst({ include: { tracks: true }, where: { id: track['MusicBrainz Album Id'] } });
+  const libraryRelease = await releasesRepository.findFirst({
+    include: { tracks: true },
+    where: { id: track['MusicBrainz Album Id'] },
+  });
   const libraryTrack = libraryRelease?.tracks.find(it => it.musicBrainzTrackId === track['MusicBrainz Track Id']);
   if (libraryTrack)
     track.trackPath = libraryTrack.downloadPath;
@@ -60,11 +63,15 @@ const addToLibrary = async (tracks: Track[], onProgress?: OnProgress, customUrl?
     if (isSuccess) {
       await metadataService.writeTrackMetadata({ track }, onProgress);
       await upsertTrack(track);
-      await failedTracksRepository.deleteMany({ where: { releaseId: track['MusicBrainz Album Id'], trackId: track['MusicBrainz Track Id'] } });
+      await failedTracksRepository.deleteMany({
+        where: { releaseId: track['MusicBrainz Album Id'], trackId: track['MusicBrainz Track Id'] },
+      });
     }
   };
 
-  const title = tracks.length === 1 ? tracks[0].title : tracks[0].album;
+  const title = tracks.length === 1
+    ? tracks[0].title
+    : tracks[0].album;
   const firstTrackPath = tracks.find(it => !!it.trackPath)?.trackPath;
 
   if (firstTrackPath) {
@@ -97,7 +104,10 @@ const addReleaseToLibrary = async (
   const metadata = await metadataService.fetchReleaseMetadata(releaseId, onProgress);
   const tracks = metadata?.tracks;
   if (tracks) {
-    const libraryRelease = await releasesRepository.findFirst({ include: { tracks: true }, where: { id: releaseId } });
+    const libraryRelease = await releasesRepository.findFirst({
+      include: { tracks: true },
+      where: { id: releaseId },
+    });
     const missingTracks = tracks.filter(it =>
       !(libraryRelease?.tracks.find(libraryTrack => libraryTrack.id === it['MusicBrainz Track Id'])),
     );

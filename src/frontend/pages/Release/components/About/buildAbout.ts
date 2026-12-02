@@ -19,7 +19,9 @@ export const buildAbout = (release: LibraryReleaseData) => [
   },
   {
     label: 'Genres',
-    value: [...(new Set(release.tracks.flatMap(it => it.genre?.split('; '))))].join('; '),
+    value: [
+      ...(new Set(release.tracks.flatMap(it => it.genre?.split('; ')))),
+    ].join('; '),
   },
   {
     label: 'Album Status',

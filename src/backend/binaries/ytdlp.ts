@@ -73,7 +73,9 @@ export const runYtdlp = handlePromise(
         outputTemplate,
         '--print',
         'after_move:filepath',
-        ...(isCustomUrl ? ['--force-overwrite', videoId] : [`https://www.youtube.com/watch?v=${videoId}`]),
+        ...(isCustomUrl
+          ? ['--force-overwrite', videoId]
+          : [`https://www.youtube.com/watch?v=${videoId}`]),
       ], {
         maxBuffer: 10 * 1024 * 1024,
       });

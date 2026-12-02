@@ -43,7 +43,9 @@ export const CAAImage = ({ className, ...props }: CoverProps) => {
 
   return (
     <Image
-      alt={props.releaseName ? `${props.releaseName} cover art` : 'release cover art'}
+      alt={props.releaseName
+        ? `${props.releaseName} cover art`
+        : 'release cover art'}
       className={className}
       height={props.size}
       loading="lazy"
@@ -69,7 +71,9 @@ const Cover = ({ size = 200, withoutCaaFallback, ...props }: CoverProps) => {
 
   return (
     <Image
-      alt={props.releaseName ? `${props.releaseName} cover art` : 'release cover art'}
+      alt={props.releaseName
+        ? `${props.releaseName} cover art`
+        : 'release cover art'}
       className={props.className}
       height={size}
       loading="eager"
@@ -95,7 +99,9 @@ const ModalCover = (props: CoverProps) => {
       <Dialog open={open} setOpen={setOpen}>
         {!isPending && (
           <Image
-            alt={props.releaseName ? `${props.releaseName} cover art` : 'release cover art'}
+            alt={props.releaseName
+              ? `${props.releaseName} cover art`
+              : 'release cover art'}
             className="h-auto max-h-[calc(100dvh-186px)] w-auto"
             height={1080}
             loading="lazy"

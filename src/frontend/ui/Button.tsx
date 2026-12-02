@@ -40,6 +40,8 @@ export const Button = ({
     disabled={isLoading || disabled}
     type={type ?? 'button'}
   >
-    {isLoading ? <Spinner className={`${variantClasses[variant]}`} size="lg" /> : children}
+    {isLoading
+      ? <Spinner className={`${variantClasses[variant]}`} size="lg" />
+      : children}
   </button>
 );
