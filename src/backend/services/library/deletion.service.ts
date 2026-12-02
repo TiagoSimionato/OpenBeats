@@ -59,7 +59,7 @@ const deleteTrack = async ({ releaseId, trackId }: TrackRequestParams) => {
     await rm(track.downloadPath).catch(() => {});
   }
 
-  trackRepository.delete({
+  await trackRepository.delete({
     where: { id: trackId },
   });
 };

@@ -164,7 +164,7 @@ const startReleaseJob = (releaseId: string): string => {
         where: {
           trackId_releaseId: { releaseId, trackId: releaseId },
         },
-      });
+      }).then(() => {});
     }
   });
 
@@ -194,7 +194,7 @@ const startTrackJob = ({ releaseId, trackId, url }: TrackRequestParams): string 
         where: {
           trackId_releaseId: { releaseId, trackId },
         },
-      });
+      }).then(() => {});
     }
   });
 
@@ -224,7 +224,7 @@ const startImportJob = ({ file, releaseId, trackId }: Omit<TrackRequestParams, '
         where: {
           trackId_releaseId: { releaseId, trackId },
         },
-      });
+      }).then(() => {});
     }
   });
 
