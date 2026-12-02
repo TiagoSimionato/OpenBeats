@@ -6,7 +6,7 @@ export const MUSICBRAINZ_RELEASE_PARAMS = {
 
 export const mbApi = createAPI('https://musicbrainz.org/ws/2/', {
   headers: {
-    'User-Agent': 'OpenBeats/1.1.1 ( https://github.com/TiagoSimionato/OpenBeats )',
+    'User-Agent': 'OpenBeats/1.1.2 ( https://github.com/TiagoSimionato/OpenBeats )',
   },
   params: {
     fmt: 'json',
