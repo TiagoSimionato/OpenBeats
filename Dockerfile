@@ -6,29 +6,25 @@ RUN npm ci
 
 FROM deps AS builder
 WORKDIR /app
-# build-base for better-sqlite3
-RUN apk add --no-cache build-base
+RUN mkdir -p /opt/openbeats
 COPY . .
-RUN npx prisma generate
 RUN npx next telemetry disable
 RUN npm run build
 
 FROM node:26-alpine AS runner
 ENV NODE_ENV=production
 RUN apk add --no-cache yt-dlp ffmpeg rsgain
+RUN mkdir -p /opt/openbeats
 WORKDIR /app
 
 COPY --from=builder /app/.next/standalone ./
-# cp node module: get prisma to work
-COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/.next/static ./.next/static
 COPY --from=builder /app/public ./public
-COPY --from=builder /app/prisma7.config.ts ./
-COPY --from=builder /app/src/backend/prisma ./src/backend/prisma
+COPY --from=builder /app/src/backend/drizzle ./src/backend/drizzle
 
 EXPOSE 5334
 ENV PORT=5334
 ENV HOSTNAME=0.0.0.0
 ENV NODE_OPTIONS="--network-family-autoselection-attempt-timeout=750"
 
-CMD ["sh", "-c", "npx prisma migrate deploy && node server.js"]
+CMD ["node", "server.js"]
