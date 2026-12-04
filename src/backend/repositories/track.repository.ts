@@ -1,7 +1,35 @@
 import type { Track } from 'common/types/requests/releases';
-import { prisma } from 'backend/prisma/prisma';
+import { db } from 'backend/drizzle/drizzle';
+import { tracks } from 'backend/drizzle/schema';
+import { eq } from 'drizzle-orm';
 
-export const trackRepository = prisma.track;
+export const trackRepository = {
+  delete: async ({ where }: { where: { id: string } }) =>
+    db.delete(tracks).where(eq(tracks.id, where.id)),
+
+  findFirst: async ({ where }: { where: { id?: string; releaseId?: string } }) => {
+    const condition = where.id
+      ? eq(tracks.id, where.id)
+      : where.releaseId
+        ? eq(tracks.releaseId, where.releaseId)
+        : undefined;
+    if (!condition)
+      return undefined;
+    const [track] = await db.select().from(tracks).where(condition).limit(1);
+    return track;
+  },
+
+  findMany: async () => db.select().from(tracks),
+
+  upsert: async ({ create, update }: {
+    create: typeof tracks.$inferInsert;
+    update: typeof tracks.$inferInsert;
+    where: { id: string };
+  }) => db.insert(tracks).values(create).onConflictDoUpdate({
+    set: update,
+    target: tracks.id,
+  }),
+};
 
 export const upsertTrack = async (track: Track) => {
   const libraryTrack = {

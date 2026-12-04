@@ -2,10 +2,73 @@ import type { Pagination } from 'backend/requests/pagination.dto';
 import type { ReleasesFilters } from 'backend/requests/releases.dto';
 import type { LibraryReleaseData } from 'common/types/requests/library';
 import type { Track } from 'common/types/requests/releases';
-import { Prisma } from 'backend/prisma/generated/client';
-import { prisma } from 'backend/prisma/prisma';
+import { db } from 'backend/drizzle/drizzle';
+import { releases, tracks } from 'backend/drizzle/schema';
+import { asc, eq, sql } from 'drizzle-orm';
 
-export const releasesRepository = prisma.release;
+type ReleaseRow = typeof releases.$inferSelect;
+type ReleaseWithTracks = ReleaseRow & { tracks: (typeof tracks.$inferSelect)[] };
+
+async function findReleaseWithTracks(args: {
+  include: { tracks: { orderBy?: { trackNumber?: 'asc' | 'desc' | string } } | true };
+  where: { id: string };
+}): Promise<ReleaseWithTracks | undefined>;
+async function findReleaseWithTracks(args: {
+  include?: undefined;
+  where: { id: string };
+}): Promise<ReleaseRow | undefined>;
+async function findReleaseWithTracks(args: {
+  include?: { tracks: { orderBy?: { trackNumber?: 'asc' | 'desc' | string } } | true };
+  where: { id: string };
+}) {
+  const [release] = await db.select().from(releases).where(eq(releases.id, args.where.id)).limit(1);
+  if (!release)
+    return undefined;
+  if (!args.include?.tracks)
+    return release;
+
+  const releaseTracks = await db.select().from(tracks).where(eq(tracks.releaseId, release.id)).orderBy(asc(tracks.disc), asc(tracks.trackNumber));
+  return { ...release, tracks: releaseTracks };
+}
+
+async function findReleasesWithTracks(args: {
+  include: { tracks: { orderBy?: { trackNumber?: 'asc' | 'desc' | string } } | true };
+}): Promise<ReleaseWithTracks[]>;
+async function findReleasesWithTracks(args?: { include?: undefined }): Promise<ReleaseRow[]>;
+async function findReleasesWithTracks(args?: {
+  include?: { tracks: { orderBy?: { trackNumber?: 'asc' | 'desc' | string } } | true };
+}) {
+  const rows = await db.select().from(releases);
+  if (!args?.include?.tracks)
+    return rows;
+  return Promise.all(rows.map(async release => ({
+    ...release,
+    tracks: await db.select().from(tracks).where(eq(tracks.releaseId, release.id)).orderBy(asc(tracks.disc), asc(tracks.trackNumber)),
+  })));
+}
+
+export const releasesRepository = {
+  delete: async ({ where }: { where: { id: string } }) =>
+    db.delete(releases).where(eq(releases.id, where.id)),
+
+  findFirst: findReleaseWithTracks,
+
+  findMany: findReleasesWithTracks,
+
+  update: async ({ data, where }: {
+    data: Partial<typeof releases.$inferInsert>;
+    where: { id: string };
+  }) => db.update(releases).set(data).where(eq(releases.id, where.id)),
+
+  upsert: async ({ create, update }: {
+    create: typeof releases.$inferInsert;
+    update: typeof releases.$inferInsert;
+    where: { id: string };
+  }) => db.insert(releases).values(create).onConflictDoUpdate({
+    set: update,
+    target: releases.id,
+  }),
+};
 
 export const upsertRelease = async (track: Track) => {
   const release = {
@@ -39,22 +102,17 @@ export const listLibraryReleasesPaged = async (
   filters: ReleasesFilters,
 ) => {
   const query = filters.query ?? '';
+  const search = query
+    ? sql`AND (r.album LIKE ${`%${query}%`} OR r.album_artist LIKE ${`%${query}%`} OR t.title LIKE ${`%${query}%`})`
+    : sql``;
+  const status = filters.status ?? null;
+  const having = status
+    ? sql`HAVING (COUNT(t.id) = r.track_count AND ${status} = 'complete')
+       OR (COUNT(t.id) < r.track_count AND ${status} = 'partial')
+       OR (${status} IS NULL)`
+    : sql``;
 
-  const whereClause = query
-    ? Prisma.sql`WHERE r.album LIKE ${`%${query}%`}
-       OR r.album_artist LIKE ${`%${query}%`}
-       OR t.title LIKE ${`%${query}%`}`
-    : Prisma.empty;
-
-  const havingSql = filters.status
-    ? Prisma.raw(
-        `HAVING (COUNT(t.id) = r.track_count AND '${filters.status}' = 'complete')
-       OR (COUNT(t.id) < r.track_count AND '${filters.status}' = 'partial')
-       OR ('${filters.status}' IS NULL)`,
-      )
-    : Prisma.empty;
-
-  const rows = await prisma.$queryRaw<LibraryReleaseData[]>`
+  const rows = await db.all<LibraryReleaseData & { tracks: string }>(sql`
     SELECT
       r.id, r.album, r.album_artist AS albumArtist,
       r.release_type AS releaseType, r.release_date AS releaseDate,
@@ -71,31 +129,37 @@ export const listLibraryReleasesPaged = async (
           'musicBrainzReleaseTrackId', t.music_brainz_release_track_id,
           'musicBrainzTrackId', t.music_brainz_track_id
         )
-      ORDER BY t.disc ASC, t.track_number ASC
       ) AS tracks
     FROM tb_releases r
     JOIN tb_tracks t ON t.release_id = r.id
-    ${whereClause}
+    WHERE 1 = 1 ${search}
     GROUP BY r.id
-    ${havingSql}
+    ${having}
     ORDER BY r.album ASC
     LIMIT ${pagination.perPage}
     OFFSET ${(pagination.page - 1) * pagination.perPage}
-  `;
+  `);
 
-  const count = await prisma.$queryRaw<{ count: number }[]>`
-    SELECT COUNT(*) as count FROM (
+  const countRow = await db.get<{ count: number }>(sql`
+    SELECT COUNT(*) AS count FROM (
       SELECT r.id
       FROM tb_releases r
       JOIN tb_tracks t ON t.release_id = r.id
-      ${whereClause}
+      WHERE 1 = 1 ${search}
       GROUP BY r.id
-      ${havingSql}
+      ${having}
     ) sub
-  `;
+  `);
+
+  const data = rows.map(release => ({
+    ...release,
+    tracks: typeof release.tracks === 'string'
+      ? JSON.parse(release.tracks)
+      : release.tracks,
+  })) as LibraryReleaseData[];
 
   return {
-    data: rows,
-    pages: Math.ceil(Number(count[0]?.count ?? 0n) / pagination.perPage),
+    data,
+    pages: Math.ceil(Number(countRow?.count ?? 0) / pagination.perPage),
   };
 };
