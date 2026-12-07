@@ -2,7 +2,7 @@ import type { NextRequest } from 'next/server';
 import { HttpStatusCode } from 'axios';
 import { withErrorHandler } from 'backend/exceptions/handler';
 import { ChangePasswordRequest } from 'backend/requests/changePassword.dto';
-import { userService } from 'backend/services/user.service';
+import { userService } from 'backend/services/entities/user.service';
 import { buildDTO, getSession } from 'backend/utils';
 import { NextResponse } from 'next/server';
 

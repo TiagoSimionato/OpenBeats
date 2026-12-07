@@ -1,5 +1,5 @@
 import { HttpStatusCode } from 'axios';
-import { userRepository } from 'backend/repositories/user.repository';
+import { userService } from 'backend/services/entities/user.service';
 import * as bcrypt from 'bcrypt';
 import { CUSTOM_HEADERS } from 'configs/constants';
 import { ROUTES } from 'configs/routes';
@@ -41,9 +41,7 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
           ? credentials.password
           : '';
 
-        const user = await userRepository.findFirst({
-          where: { username },
-        });
+        const user = await userService.get(username);
         if (!user) {
           return null;
         }

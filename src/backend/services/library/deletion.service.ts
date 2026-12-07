@@ -2,16 +2,13 @@ import type { TrackRequestParams } from 'common/types/requests/library';
 import { rm, rmdir } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { NotFoundError } from 'backend/exceptions/http';
-import { releasesRepository } from 'backend/repositories/releases.repository';
-import { trackRepository } from 'backend/repositories/track.repository';
 import { CONFIGS } from 'configs/constants';
 import { coverArtService } from '../coverArt.service';
+import { releaseService } from '../entities/release.service';
+import { trackService } from '../entities/track.service';
 
 const deleteRelease = async (releaseId: string) => {
-  const release = await releasesRepository.findFirst({
-    include: { tracks: true },
-    where: { id: releaseId },
-  });
+  const release = await releaseService.get(releaseId);
 
   if (!release)
     throw new NotFoundError('Release not found');
@@ -34,16 +31,11 @@ const deleteRelease = async (releaseId: string) => {
   }
   await rm(`${CONFIGS.THUMBNAILS_PATH}/${release.id}.webp`).catch(() => {});
 
-  await releasesRepository.delete({
-    where: { id: releaseId },
-  });
+  await releaseService.delete(releaseId);
 };
 
 const deleteTrack = async ({ releaseId, trackId }: TrackRequestParams) => {
-  const release = await releasesRepository.findFirst({
-    include: { tracks: true },
-    where: { id: releaseId },
-  });
+  const release = await releaseService.get(releaseId);
 
   if (!release)
     throw new NotFoundError('Release not found');
@@ -59,9 +51,7 @@ const deleteTrack = async ({ releaseId, trackId }: TrackRequestParams) => {
     await rm(track.downloadPath).catch(() => {});
   }
 
-  await trackRepository.delete({
-    where: { id: trackId },
-  });
+  await trackService.delete(trackId);
 };
 
 export const libraryDeletionService = {

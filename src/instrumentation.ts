@@ -14,15 +14,14 @@ export const register = async () => {
     const { randomUUID } = await import('node:crypto');
     process.env.AUTH_SECRET = process.env.JWT_SECRET ?? `${randomUUID().toString()}`;
 
-    const { userRepository } = await import('backend/repositories/user.repository');
-    const users = await userRepository.findMany();
+    const { userService } = await import('backend/services/entities/user.service');
+    const users = await userService.list();
     if (users.length === 0) {
-      const { createDefaultUser } = await import('backend/repositories/user.repository');
-      await createDefaultUser();
+      await userService.createDefaultUser();
     }
 
-    const { releasesRepository } = await import('backend/repositories/releases.repository');
-    const releases = await releasesRepository.findMany();
+    const { releaseService } = await import('backend/services/entities/release.service');
+    const releases = await releaseService.list();
     if (releases.length === 0) {
       const { libraryManagerService } = await import('backend/services/library');
       libraryManagerService.scanner.scanLibrary();
