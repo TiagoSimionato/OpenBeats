@@ -1,6 +1,6 @@
 import type { Track } from 'common/types/requests/releases';
 import { db } from 'backend/drizzle/drizzle';
-import { releases } from 'backend/drizzle/schema';
+import { releases } from 'backend/entities/release.entity';
 import { eq } from 'drizzle-orm';
 
 const get = async (id: string) => await db.query.releases.findFirst({

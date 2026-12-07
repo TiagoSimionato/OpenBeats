@@ -1,6 +1,6 @@
 import type { ChangePasswordRequest } from 'backend/requests/changePassword.dto';
 import { db } from 'backend/drizzle/drizzle';
-import { users } from 'backend/drizzle/schema';
+import { users } from 'backend/entities/user.entity';
 import { BadRequestError } from 'backend/exceptions/http';
 import * as bcrypt from 'bcrypt';
 import { CONFIGS } from 'configs/constants';

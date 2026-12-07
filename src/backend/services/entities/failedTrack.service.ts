@@ -1,5 +1,5 @@
 import { db } from 'backend/drizzle/drizzle';
-import { failedTracks } from 'backend/drizzle/schema';
+import { failedTracks } from 'backend/entities/failedTrack.entity';
 import { and, eq } from 'drizzle-orm';
 
 const get = async ({ releaseId, trackId }: { releaseId: string; trackId: string }) => db.query.failedTracks.findFirst({
