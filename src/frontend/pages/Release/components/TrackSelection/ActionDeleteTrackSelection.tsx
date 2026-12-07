@@ -31,7 +31,6 @@ export const ActionDeleteTrackSelection = () => {
           possible to add them back later. Are you sure?
         </p>
         <Button
-          className="bg-red-500"
           isLoading={isPending}
           onClick={() => {
             tracks.forEach(async (track) => {
@@ -40,6 +39,7 @@ export const ActionDeleteTrackSelection = () => {
             resetSelection();
             setOpen(false);
           }}
+          variant="destructive"
         >
           Delete Tracks
         </Button>

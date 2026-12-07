@@ -32,12 +32,12 @@ export const ActionDeleteTrack = ({ title, trackId }: TrackActions) => {
           library. Are you sure?
         </p>
         <Button
-          className="bg-red-500"
           isLoading={isPending}
           onClick={() => {
             deleteTrack({ releaseId, trackId });
             setOpen(false);
           }}
+          variant="destructive"
         >
           Delete Track
         </Button>

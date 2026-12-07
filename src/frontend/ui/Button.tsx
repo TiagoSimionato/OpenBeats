@@ -2,7 +2,7 @@ import type { ButtonHTMLAttributes } from 'react';
 import type { Size } from './sizes';
 import { Spinner } from './Spinner';
 
-type ButtonVariants = 'primary' | 'secondary' | 'tertiary';
+type ButtonVariants = 'destructive' | 'primary' | 'secondary' | 'tertiary';
 
 export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   isLoading?: boolean;
@@ -11,6 +11,7 @@ export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 };
 
 const variantClasses: Record<ButtonVariants, string> = {
+  destructive: 'bg-red-500 hover:bg-red-600',
   primary: 'bg-primary hover:bg-primary-dark',
   secondary: 'bg-white hover:bg-neutral-dark text-zinc-800 font-medium',
   tertiary: '',

@@ -35,12 +35,12 @@ export const ActionDeleteRelease = ({ title }: ActionDeleteReleaseProps) => {
           library. This will remove all tracks and cached images. Are you sure?
         </p>
         <Button
-          className="bg-red-500"
           isLoading={isPending}
           onClick={() => {
             deleteRelease(releaseId);
             setOpen(false);
           }}
+          variant="destructive"
         >
           Delete Release
         </Button>
