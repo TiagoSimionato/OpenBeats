@@ -9,6 +9,9 @@ import { mapMBResponseToTracks } from 'common/utils';
 const fetchReleaseMetadata = async (releaseId: string, onProgress?: OnProgress) => {
   const getReleaseMetadata = retryPromise(
     () => mbApi.get<ReleaseResponse>(`release/${releaseId}`, { params: MUSICBRAINZ_RELEASE_PARAMS }),
+    (e) => {
+      console.log(`failed to fetch metadata: ${e}`);
+    },
   );
   const release = await getReleaseMetadata(null);
 
