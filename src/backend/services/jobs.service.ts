@@ -1,7 +1,7 @@
 import type { TrackRequestParams } from 'common/types/requests/library';
 import type { JobProgress, JobStatus } from 'common/types/requests/releases';
 import { randomUUID } from 'node:crypto';
-import { failedTracksRepository } from 'backend/repositories/failedTracks.repository';
+import { failedTrackService } from './entities/failedTrack.service';
 import { libraryManagerService } from './library';
 
 type JobSubscriber = (progress: JobProgress) => void;
@@ -158,13 +158,7 @@ const startReleaseJob = (releaseId: string): string => {
         title: job?.currentTrackTitle,
         trackId: releaseId,
       };
-      failedTracksRepository.upsert({
-        create: failedTrack,
-        update: failedTrack,
-        where: {
-          trackId_releaseId: { releaseId, trackId: releaseId },
-        },
-      }).then(() => {});
+      failedTrackService.upsert(failedTrack);
     }
   });
 
@@ -188,13 +182,7 @@ const startTrackJob = ({ releaseId, trackId, url }: TrackRequestParams): string 
         title: job?.currentTrackTitle ?? trackId,
         trackId,
       };
-      failedTracksRepository.upsert({
-        create: failedTrack,
-        update: failedTrack,
-        where: {
-          trackId_releaseId: { releaseId, trackId },
-        },
-      }).then(() => {});
+      failedTrackService.upsert(failedTrack);
     }
   });
 
@@ -218,13 +206,7 @@ const startImportJob = ({ file, releaseId, trackId }: Omit<TrackRequestParams, '
         title: job?.currentTrackTitle,
         trackId,
       };
-      failedTracksRepository.upsert({
-        create: failedTrack,
-        update: failedTrack,
-        where: {
-          trackId_releaseId: { releaseId, trackId },
-        },
-      }).then(() => {});
+      failedTrackService.upsert(failedTrack);
     }
   });
 

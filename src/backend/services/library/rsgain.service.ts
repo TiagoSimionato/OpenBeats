@@ -1,12 +1,10 @@
 import type { OnProgress } from '.';
 import { dirname } from 'node:path';
 import { runRsgain } from 'backend/binaries/rsgain';
-import { releasesRepository } from 'backend/repositories/releases.repository';
+import { releaseService } from '../entities/release.service';
 
 const tagLibrary = async () => {
-  const releases = await releasesRepository.findMany({
-    include: { tracks: true },
-  });
+  const releases = await releaseService.list();
 
   for (const release of releases) {
     await runRsgain({

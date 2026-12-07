@@ -2,12 +2,12 @@ import type { ReleaseRecord } from 'common/types/requests/library';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { probeAudioFile } from 'backend/binaries/ffprobe';
-import { releasesRepository } from 'backend/repositories/releases.repository';
-import { trackRepository } from 'backend/repositories/track.repository';
 import { isAudioFile, walkFiles } from 'backend/utils';
 import { CONFIGS } from 'configs/constants';
 import { libraryManagerService } from '.';
 import { coverArtService } from '../coverArt.service';
+import { releaseService } from '../entities/release.service';
+import { trackService } from '../entities/track.service';
 
 const scanLibrary = async () => {
   console.log('Started Library Scan');
@@ -77,11 +77,7 @@ const scanLibrary = async () => {
           trackCount: trackTotal,
         };
         libraryReleases.set(releaseId, currentRelease);
-        await releasesRepository.upsert({
-          create: currentRelease,
-          update: currentRelease,
-          where: { id: currentRelease.id },
-        });
+        await releaseService.upsert(currentRelease);
       }
 
       const currentTrack = {
@@ -98,11 +94,7 @@ const scanLibrary = async () => {
         trackNumber: track,
         ts02: tags.TSO2,
       };
-      await trackRepository.upsert({
-        create: currentTrack,
-        update: currentTrack,
-        where: { id: currentTrack.id },
-      });
+      await trackService.upsert(currentTrack);
     }
     catch (error) {
       console.warn(`walk files error: ${error}`);
