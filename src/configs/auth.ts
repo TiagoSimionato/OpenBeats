@@ -31,6 +31,18 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
       return NextResponse.next({ headers });
     },
   },
+  logger: {
+    error: (error) => {
+      if (error.name === 'JWTSessionError') {
+        console.log('[auth] invalid session cookie, new sign in required');
+        return;
+      }
+      if (error.name === 'CredentialsSignin') {
+        return;
+      }
+      console.error(`[auth][error] ${error}`);
+    },
+  },
   providers: [
     Credentials({
       authorize: async (credentials) => {
@@ -43,15 +55,18 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
 
         const user = await userService.get(username);
         if (!user) {
+          console.log(`[auth] sign in failed with wrong credentials. no user ${username}`);
           return null;
         }
 
         if (bcrypt.compareSync(password, user.password)) {
+          console.log(`[auth] new sign in: ${user.username}`);
           return {
             id: user.id,
             name: username,
           };
         }
+        console.log(`[auth] user ${user.username} failed to sign in with wrong credentials`);
         return null;
       },
       credentials: {
