@@ -15,7 +15,7 @@ export const DropDown = ({ className = '', display, dropDownContent, ...rest }: 
         {display}
       </button>
       <div
-        className="dropdown border-primary/90 bg-background absolute right-0 z-10 hidden border group-focus-within:block"
+        className="dropdown border-primary/90 bg-background absolute right-0 z-20 hidden border group-focus-within:block"
         id={id}
       >
         {dropDownContent}

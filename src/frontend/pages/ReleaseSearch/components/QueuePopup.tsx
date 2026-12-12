@@ -31,7 +31,7 @@ export const QueuePopup = () => {
   }
 
   return (
-    <aside className="pointer-events-none fixed right-0 bottom-4 left-0 z-50 w-full px-4">
+    <aside className="pointer-events-none fixed right-0 bottom-4 left-0 z-10 w-full px-4">
       <div className="border-border bg-card/95 text-foreground pointer-events-auto ml-auto max-w-sm rounded-xl border p-3 backdrop-blur">
         <div className="mb-2 flex items-center justify-between">
           <h2 className="text-sm font-semibold">Download Queue</h2>

@@ -26,7 +26,7 @@ export const Dialog = ({ children, className, onClose, open, setOpen }: DialogPr
   return (
     <dialog open={open}>
       <div
-        className="fixed top-0 right-0 bottom-0 left-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs"
+        className="fixed top-0 right-0 bottom-0 left-0 z-30 flex items-center justify-center bg-black/60 backdrop-blur-xs"
         onClick={(e) => {
           if (e.target === e.currentTarget) {
             onClose?.();
